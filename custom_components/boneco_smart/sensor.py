@@ -20,8 +20,11 @@ SENSORS = (
 )
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([BonecoSensor(entry.runtime_data, description, dp, scale)
-                        for description, dp, scale in SENSORS])
+    coordinator = entry.runtime_data
+    # Only create a sensor whose data point the device actually reports.
+    # Humidifier-only models (e.g. W400 SMART) omit air quality (dp 118).
+    async_add_entities([BonecoSensor(coordinator, description, dp, scale)
+                        for description, dp, scale in SENSORS if dp in coordinator.data])
 
 class BonecoSensor(BonecoEntity, SensorEntity):
     def __init__(self, coordinator, description, dp, scale):

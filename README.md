@@ -38,7 +38,8 @@ Home Assistant stores the key in its configuration storage. Protect backups and 
 | Entity | Function |
 | --- | --- |
 | Humidifier | Power; target humidity 30–70% in steps of 5%; Custom, Auto, Baby, and Sleep presets |
-| Function | Humidifier, Purifier, or Hybrid |
+| Operating mode | Custom, Auto, Baby, or Sleep preset (same as the humidifier's mode, as a standalone dropdown) |
+| Function | Humidifier, Purifier, or Hybrid — only on models that report air quality (not the W400 SMART) |
 | Fan level | Native device level 0–6; changing this also selects the Custom preset |
 | Display light | Auto or Manual |
 | Display brightness | 0–100%; changing it switches the display light to Manual |
@@ -48,12 +49,14 @@ Home Assistant stores the key in its configuration storage. Protect backups and 
 | Reset cleaning reminder | Button: clears the cleaning reminder after a clean |
 | Humidity | Current relative humidity |
 | Temperature | Current temperature in °C |
-| Air quality level | BONECO's proprietary 0–8 reading; it is not a standard AQI or PM2.5 measurement. Not reported by the W400 SMART. |
+| Air quality level | BONECO's proprietary 0–8 reading; it is not a standard AQI or PM2.5 measurement. Only on models that report it (not the W400 SMART). |
 | Ionic Silver Stick life | Remaining ISS life, in hours (diagnostic) |
 | Water freshness | Remaining water-freshness time, in hours (diagnostic) |
 | Low water | Turns on when the device reports that it is out of water |
 | Needs cleaning | Turns on when the device reports its cleaning reminder |
 | Replace Ionic Silver Stick | Turns on when the device reports the ISS should be replaced |
+
+Entities are only created for data points the device actually reports, so a humidifier-only model such as the W400 SMART simply won't show the air-quality sensor or the Function selector.
 
 Status refreshes every 30 seconds and immediately after a command. Automatic presets may manage the fan themselves. A command reads back the reported state; the integration does not assume that a requested value was applied.
 

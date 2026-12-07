@@ -104,6 +104,7 @@ async def test_extra_controls(hass, device, credentials):
     assert hass.states.get("switch.boneco_smart_ionic_silver_stick").state == "on"
     assert hass.states.get("number.boneco_smart_display_brightness").state == "50"
     assert hass.states.get("select.boneco_smart_display_light").state == "Auto"
+    assert hass.states.get("select.boneco_smart_operating_mode").state == "Baby"
     assert hass.states.get("sensor.boneco_smart_ionic_silver_stick_life").state == "7055.0"
     assert hass.states.get("sensor.boneco_smart_water_freshness").state == "222.0"
     assert hass.states.get("binary_sensor.boneco_smart_replace_ionic_silver_stick").state == "off"
@@ -116,25 +117,45 @@ async def test_extra_controls(hass, device, credentials):
     await call("switch", "turn_on", "switch.boneco_smart_child_lock")
     await call("switch", "turn_off", "switch.boneco_smart_ionic_silver_stick")
     await call("select", "select_option", "select.boneco_smart_display_light", option="Manual")
+    await call("select", "select_option", "select.boneco_smart_operating_mode", option="Sleep")
     await call("number", "set_value", "number.boneco_smart_display_brightness", value=20)
     await call("button", "press", "button.boneco_smart_reset_ionic_silver_stick")
     await call("button", "press", "button.boneco_smart_reset_cleaning_reminder")
     assert device.commands == [
-        {"7": True}, {"114": False}, {"107": "Manual"},
+        {"7": True}, {"114": False}, {"107": "Manual"}, {"104": "Sleep"},
         {"107": "Manual", "103": 20}, {"113": True}, {"116": True},
     ]
     assert hass.states.get("switch.boneco_smart_child_lock").state == "on"
+    assert hass.states.get("select.boneco_smart_operating_mode").state == "Sleep"
 
     # Rejects out-of-range brightness before touching the device.
     with pytest.raises(ServiceValidationError):
         await call("number", "set_value", "number.boneco_smart_display_brightness", value=150)
-    assert len(device.commands) == 6
+    assert len(device.commands) == 7
 
     # The replace-stick reminder is bit 1 of the reminder bitmap (dp 108).
     device.response['dps']['108'] = 2
     await entry.runtime_data.async_refresh()
     assert hass.states.get("binary_sensor.boneco_smart_replace_ionic_silver_stick").state == "on"
     assert hass.states.get("binary_sensor.boneco_smart_needs_cleaning").state == "off"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_humidifier_only_model_hides_purifier_entities(hass, device, credentials):
+    # A humidifier-only unit (e.g. W400 SMART) does not report air quality (dp 118).
+    del device.response['dps']['118']
+    entry = await setup_entry(hass, credentials)
+
+    # The air-quality sensor and the Function selector are not created.
+    assert hass.states.get('sensor.boneco_smart_air_quality_level') is None
+    assert hass.states.get('select.boneco_smart_function') is None
+
+    # Everything else is still there.
+    assert hass.states.get('humidifier.boneco_smart').state == 'on'
+    assert hass.states.get('select.boneco_smart_operating_mode').state == 'Baby'
+    assert hass.states.get('select.boneco_smart_display_light').state == 'Auto'
+    assert hass.states.get('sensor.boneco_smart_humidity').state == '59.0'
+    assert hass.states.get('switch.boneco_smart_child_lock').state == 'off'
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
