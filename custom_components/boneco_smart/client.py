@@ -50,6 +50,13 @@ class BonecoClient:
         )
 
     def read(self):
+        """Read the status, retrying once: the Wi-Fi module is sometimes slow to answer."""
+        try:
+            return self._read_once()
+        except BonecoError:
+            return self._read_once()
+
+    def _read_once(self):
         try:
             response = self._device.status()
         except Exception as exc:

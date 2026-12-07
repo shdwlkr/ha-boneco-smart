@@ -27,13 +27,28 @@ def test_invalid_status_and_socket_cleanup(device, credentials):
     device.response = {"Error": "Wrong key", "Err": "914"}
     with pytest.raises(BonecoError):
         client.read()
-    assert device.closed == 1
+    assert device.closed == 2  # one retry, each attempt releases its socket
     device.fail = True
     with pytest.raises(BonecoError):
         client.read()
     with pytest.raises(BonecoError):
         client.write({"1": False})
-    assert device.closed == 3
+    assert device.closed == 5
+
+
+def test_read_retries_once(device, credentials):
+    client = BonecoClient(**credentials)
+    status, calls = device.status, []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("Slow to answer")
+        return status()
+
+    device.status = flaky
+    assert client.read()["1"] is True
+    assert len(calls) == 2
 
 
 async def setup_entry(hass, credentials):
@@ -214,3 +229,21 @@ async def test_failed_first_poll_retries(hass, device, credentials):
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state.name == "SETUP_RETRY"
+
+
+async def test_brief_dropouts_keep_last_state(hass, device, credentials):
+    entry = await setup_entry(hass, credentials)
+    humidifier = "humidifier.boneco_smart"
+    device.fail = True
+    for _ in range(2):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get(humidifier).state == "on"
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(humidifier).state == STATE_UNAVAILABLE
+    device.fail = False
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(humidifier).state == "on"
+    assert await hass.config_entries.async_unload(entry.entry_id)
