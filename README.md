@@ -39,12 +39,21 @@ Home Assistant stores the key in its configuration storage. Protect backups and 
 | --- | --- |
 | Humidifier | Power; target humidity 30–70% in steps of 5%; Custom, Auto, Baby, and Sleep presets |
 | Function | Humidifier, Purifier, or Hybrid |
-| Fan level | Native device level 0–6; changing this also selects Custom preset |
+| Fan level | Native device level 0–6; changing this also selects the Custom preset |
+| Display light | Auto or Manual |
+| Display brightness | 0–100%; changing it switches the display light to Manual |
+| Child lock | Locks the physical controls |
+| Ionic Silver Stick | Enables/disables the ISS antibacterial function |
+| Reset Ionic Silver Stick | Button: clears the ISS counter after replacing the stick |
+| Reset cleaning reminder | Button: clears the cleaning reminder after a clean |
 | Humidity | Current relative humidity |
 | Temperature | Current temperature in °C |
 | Air quality level | BONECO's proprietary 0–8 reading; it is not a standard AQI or PM2.5 measurement. Not reported by the W400 SMART. |
+| Ionic Silver Stick life | Remaining ISS life, in hours (diagnostic) |
+| Water freshness | Remaining water-freshness time, in hours (diagnostic) |
 | Low water | Turns on when the device reports that it is out of water |
 | Needs cleaning | Turns on when the device reports its cleaning reminder |
+| Replace Ionic Silver Stick | Turns on when the device reports the ISS should be replaced |
 
 Status refreshes every 30 seconds and immediately after a command. Automatic presets may manage the fan themselves. A command reads back the reported state; the integration does not assume that a requested value was applied.
 

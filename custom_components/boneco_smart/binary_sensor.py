@@ -7,6 +7,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([
         BonecoAlert(entry.runtime_data, 'low_water', 'Low water', '22', 1 << 4),
         BonecoAlert(entry.runtime_data, 'needs_cleaning', 'Needs cleaning', '108', 1 << 2),
+        BonecoAlert(entry.runtime_data, 'replace_iss', 'Replace Ionic Silver Stick', '108', 1 << 1),
     ])
 
 

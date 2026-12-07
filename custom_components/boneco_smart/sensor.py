@@ -1,6 +1,6 @@
-"""Measured humidity, temperature, and the proprietary air-quality level."""
+"""Measured humidity, temperature, the proprietary air-quality level, and maintenance counters."""
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
-from homeassistant.const import PERCENTAGE, UnitOfTemperature
+from homeassistant.const import EntityCategory, PERCENTAGE, UnitOfTemperature, UnitOfTime
 from .entity import BonecoEntity
 
 SENSORS = (
@@ -11,6 +11,12 @@ SENSORS = (
                             state_class=SensorStateClass.MEASUREMENT), '12', 10),
     (SensorEntityDescription(key='air_quality_level', name='Air quality level', icon='mdi:air-filter',
                             state_class=SensorStateClass.MEASUREMENT), '118', 1),
+    (SensorEntityDescription(key='iss_life', name='Ionic Silver Stick life', icon='mdi:timer-sand',
+                            native_unit_of_measurement=UnitOfTime.HOURS, state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC), '112', 1),
+    (SensorEntityDescription(key='water_life', name='Water freshness', icon='mdi:water-check',
+                            native_unit_of_measurement=UnitOfTime.HOURS, state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC), '115', 1),
 )
 
 async def async_setup_entry(hass, entry, async_add_entities):

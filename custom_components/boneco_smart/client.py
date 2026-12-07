@@ -4,7 +4,13 @@ import tinytuya
 
 FUNCTIONS = ('Humidifier', 'Purifier', 'Hybrid')
 PRESETS = ('Custom', 'Auto', 'Baby', 'Sleep')
+LIGHT_MODES = ('Auto', 'Manual')
 REQUIRED_DPS = {'1', '3', '12', '104', '105', '106', '111'}
+
+# Writable data points, grouped by how their value is validated.
+BOOL_DPS = {'1', '7', '113', '114', '116'}
+ENUM_DPS = {'3': FUNCTIONS, '104': PRESETS, '107': LIGHT_MODES}
+RANGE_DPS = {'105': (30, 70, 5), '106': (0, 6, 1), '103': (0, 100, 1)}
 
 class BonecoError(Exception):
     """The device could not be reached or returned an incompatible response."""
@@ -15,15 +21,14 @@ def validate_commands(values):
         raise ValueError('No settings were provided.')
     normalized = {}
     for dp, value in values.items():
-        if dp == '1':
+        if dp in BOOL_DPS:
             if type(value) is not bool:
-                raise ValueError('Power must be on or off.')
-        elif dp in ('3', '104'):
-            choices = FUNCTIONS if dp == '3' else PRESETS
-            if value not in choices:
+                raise ValueError('This setting must be on or off.')
+        elif dp in ENUM_DPS:
+            if value not in ENUM_DPS[dp]:
                 raise ValueError('Unsupported Boneco mode.')
-        elif dp in ('105', '106'):
-            minimum, maximum, step = (30, 70, 5) if dp == '105' else (0, 6, 1)
+        elif dp in RANGE_DPS:
+            minimum, maximum, step = RANGE_DPS[dp]
             if (type(value) not in (int, float) or not math.isfinite(value)
                     or value != int(value) or not minimum <= value <= maximum
                     or (value - minimum) % step):
