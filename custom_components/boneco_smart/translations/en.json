@@ -10,6 +10,15 @@
           "device_id": "Device ID",
           "local_key": "Local key"
         }
+      },
+      "reconfigure": {
+        "title": "Update BONECO SMART connection",
+        "description": "Use this after a factory reset or re-pair changes the local key or LAN address. Existing entities and names are kept.",
+        "data": {
+          "host": "IP address or hostname",
+          "device_id": "Device ID",
+          "local_key": "Local key"
+        }
       }
     },
     "error": {
@@ -17,7 +26,8 @@
       "invalid_input": "Enter a host, device ID, and a local key containing exactly 16 bytes."
     },
     "abort": {
-      "already_configured": "This Boneco is already configured."
+      "already_configured": "This Boneco is already configured.",
+      "reconfigure_successful": "Connection updated."
     }
   }
 }

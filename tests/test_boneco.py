@@ -223,6 +223,31 @@ async def test_config_flow(hass, device, credentials):
     assert flow["reason"] == "already_configured"
 
 
+async def test_reconfigure_updates_local_key_without_losing_entry(hass, device, credentials):
+    entry = await setup_entry(hass, credentials)
+    new_credentials = {**credentials, "local_key": "fedcba9876543210"}
+
+    flow = await entry.start_reconfigure_flow(hass)
+    assert flow["type"] == FlowResultType.FORM
+    assert flow["step_id"] == "reconfigure"
+
+    bad = {**new_credentials, "local_key": "short"}
+    flow = await hass.config_entries.flow.async_configure(flow["flow_id"], bad)
+    assert flow["errors"] == {"base": "invalid_input"}
+
+    device.fail = True
+    flow = await hass.config_entries.flow.async_configure(flow["flow_id"], new_credentials)
+    assert flow["errors"] == {"base": "cannot_connect"}
+
+    device.fail = False
+    flow = await hass.config_entries.flow.async_configure(flow["flow_id"], new_credentials)
+    await hass.async_block_till_done()
+    assert flow["type"] == FlowResultType.ABORT
+    assert flow["reason"] == "reconfigure_successful"
+    assert entry.data == new_credentials
+    assert hass.states.get("humidifier.boneco_smart") is not None
+
+
 async def test_failed_first_poll_retries(hass, device, credentials):
     device.fail = True
     entry = MockConfigEntry(domain="boneco_smart", data=credentials)
